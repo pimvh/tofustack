@@ -1,7 +1,7 @@
 {
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs?ref=nixos-24.05";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
   };
 
   outputs =
@@ -44,10 +44,10 @@
           # });
         };
 
-        # When applied, the stable nixpkgs set (declared in the flake inputs) will
-        # be accessible through 'pkgs.stable'
+        # When applied, the unstable nixpkgs set (declared in the flake inputs) will
+        # be accessible through 'pkgs.unstable'
         stable-packages = final: _prev: {
-          stable = import inputs.nixpkgs-stable {
+          unstable = import inputs.nixpkgs-unstable {
             system = final.system;
             config.allowUnfree = true;
           };
@@ -82,7 +82,7 @@
         in
         {
           # default target, to run terraform
-          default = pkgs.mkShell {
+          default = pkgs.mkShellNoCC {
             nativeBuildInputs = [
             ];
 
@@ -98,8 +98,8 @@
               # bws
 
               graphviz # dot graph
-              python311 # Python for modules/github_description
-              python311Packages.tabulate
+              python314 # Python for modules/github_description
+              python314Packages.tabulate
             ];
 
             shellHook = ''
@@ -108,14 +108,14 @@
           };
 
           # secondary target to encrypt secrets
-          encryptSecret = pkgs.mkShell {
+          encryptSecret = pkgs.mkShellNoCC {
             nativeBuildInputs = [
             ];
 
             buildInputs = with pkgs; [
-              python311
-              python311Packages.pynacl
-              python311Packages.pyhcl
+              python314
+              python314Packages.pynacl
+              python314Packages.pyhcl
             ];
 
             shellHook = ''
